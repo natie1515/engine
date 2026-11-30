@@ -1,0 +1,56 @@
+name: Extract Cactus Android ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar unzip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+
+      - name: Descomprimir Cactus Android
+        shell: bash
+        run: |
+          ZIP="Cactus-AI-Android-ARM64-overlay.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "::error::No se encontró $ZIP en la raíz"
+            exit 1
+          fi
+
+          echo "Descomprimiendo $ZIP..."
+
+          unzip -o "$ZIP" -d .
+
+          echo "Extracción completada."
+
+      - name: Comprobar archivos
+        run: |
+          echo "Archivos Android:"
+          ls -la demo-android/
+
+          echo "Workflow:"
+          ls -la .github/workflows/
+
+      - name: Guardar archivos extraídos
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cactus-Android-Extracted
+          path: |
+            demo-android/
+            README-ANDROID.md
+          retention-days: 14
